@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: G; src: url(a/Gilroy-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: G; src: url(a/Gilroy-Light.ttf); font-weight: 300; }
+@font-face { font-family: Sc; src: url(a/great-vibes-cyrillic-400-normal.woff2); }
+@font-face { font-family: Sc; src: url(a/great-vibes-latin-400-normal.woff2); unicode-range: U+0000-00FF; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+:root { --y: #E6D610; }
+#shade { position: absolute; inset: 0 0 auto 0; height: 560px; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,0)); }
+#head { position: absolute; left: 40px; right: 40px; top: 150px; text-align: center; }
+#head .s { font: 124px/.8 Sc, cursive; word-spacing: .07em; -webkit-text-stroke: 1.5px var(--y); color: var(--y); transform: rotate(-4deg); display: inline-block; margin-bottom: 4px; text-shadow: 0 3px 12px rgba(0,0,0,.4); }
+#head .b { font: 800 140px/.78 G, sans-serif; color: #fff; letter-spacing: -1px; word-spacing: -.03em; text-shadow: 0 5px 20px rgba(0,0,0,.45); }
+#num { position: absolute; left: 0; right: 0; top: 930px; text-align: center; font: 800 440px/1 G, sans-serif; color: rgba(255,255,255,.28); letter-spacing: -10px; }
+#sub { position: absolute; left: 20px; right: 20px; top: 1120px; font-size: 0; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ln { white-space: nowrap; line-height: 0; width: max-content; }
+.w { display: inline-block; margin: 0 .09em; color: #fff; letter-spacing: -1px; text-shadow: 0 3px 14px rgba(0,0,0,.45); opacity: 0; }
+.s1 { font: 800 66px/.72 G, sans-serif; }
+.b1 { font: 800 82px/.7 G, sans-serif; }
+.hd { font: 96px/.72 Sc, cursive; word-spacing: 0; -webkit-text-stroke: 1.2px var(--y); color: var(--y); letter-spacing: 0; position: relative; top: -3px; }
+#nick { position: absolute; left: 0; right: 0; top: 1452px; text-align: center; font: 300 44px G, sans-serif; color: rgba(255,255,255,.88); letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+#nick svg { width: 34px; height: 34px; vertical-align: -5px; margin-left: 6px; }
+#st { position: absolute; width: 400px; height: 300px; top: 1540px; }
+#st img { width: 100%; height: 100%; filter: drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+#end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; }
+#end .card { background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); border-radius: 44px; padding: 60px 50px 56px; width: 900px; backdrop-filter: blur(6px); }
+#end .s { font: 104px/1 Sc, cursive; word-spacing: .07em; -webkit-text-stroke: 1.3px var(--y); color: var(--y); transform: rotate(-4deg); display: inline-block; }
+#end .b { font: 800 120px/.85 G, sans-serif; color: #fff; letter-spacing: -1px; word-spacing: -.03em; margin-top: 10px; }
+#end .n { font: 300 44px G, sans-serif; color: #fff; letter-spacing: 3px; margin-top: 34px; }
+</style></head><body>
+<div id="pre" style="position:absolute;left:-9999px"></div>
+<div id="shade"></div>
+<div id="head"><div class="s"></div><div class="b"></div></div>
+<div id="num"></div>
+<div id="sub"></div>
+<div id="st"><img></div>
+<div id="nick"><span id="nk"></span><svg viewBox="0 0 40 40"><path fill="#0095F6" d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z"/><path fill="#fff" d="m17.204 27.5-7.16-7.07 2.11-2.1 5.05 4.97 10.64-10.58 2.11 2.1z"/></svg></div>
+<div id="end"><div class="card"><div class="s"></div><div class="b"></div><div class="n"></div></div></div>
+<script>
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+let last = -1, init = false, lastSt = null;
+window.render = t => {
+  if (!init) {
+    document.querySelector('#head .s').textContent = HEAD.s; document.querySelector('#head .b').innerHTML = HEAD.b;
+    document.getElementById('nk').textContent = EV.nick || 'AZHARA_PSYCHOLOGY_';
+    const c = EV.card || {}; document.querySelector('#end .s').textContent = c.s ?? 'хотите разобрать свою ситуацию?';
+    document.querySelector('#end .b').innerHTML = c.b ?? 'запишитесь<br>на разбор'; document.querySelector('#end .n').textContent = c.n ?? 'ССЫЛКА В ПРОФИЛЕ';
+    init = true; }
+  const endOn = t >= EV.end;
+  const ep = cl((t - EV.end) / 0.5);
+  document.getElementById('end').style.opacity = ep;
+  document.getElementById('end').style.transform = `scale(${0.9 + 0.1 * back(ep)})`;
+  ['head','shade','sub','nick','num','st'].forEach(id => document.getElementById(id).style.visibility = endOn ? 'hidden' : 'visible');
+  const hp = cl(t / 0.45), hd = document.getElementById('head');
+  hd.style.opacity = hp; hd.style.transform = `translateY(${(1 - back(hp)) * -50}px)`;
+  // огромная цифра за текстом
+  const n = EV.nums.find(x => t >= x.a && t < x.b), ne = document.getElementById('num');
+  if (n) { ne.textContent = n.t; const p = cl((t - n.a) / 0.35), q = cl((n.b - t) / 0.3); ne.style.opacity = Math.min(p, q); ne.style.transform = `scale(${0.8 + 0.2 * back(p)})`; } else ne.style.opacity = 0;
+  // стикер
+  const s = EV.st.find(x => t >= x.a && t < x.b), se = document.getElementById('st');
+  if (s) {
+    if (lastSt !== s) { se.querySelector('img').src = 'a/st/' + s.f + '.svg'; se.style.left = (s.side === 'l' ? 30 : 650) + 'px'; lastSt = s; }
+    const p = cl((t - s.a) / 0.4), q = cl((s.b - t) / 0.25);
+    se.style.opacity = Math.min(1, p * 3) * q;
+    se.style.transform = `translateY(${(1 - back(p)) * 120 + (1 - q) * 60}px) rotate(${(s.side === 'l' ? -6 : 6) + Math.sin(t * 2.2) * 2}deg) scale(${0.7 + 0.3 * back(p)})`;
+  } else se.style.opacity = 0;
+  // субтитры
+  const el = document.getElementById('sub');
+  const k = endOn ? -1 : SUBS.findIndex(x => t >= x.start && t < x.end);
+  if (k !== last) {
+    el.innerHTML = k < 0 ? '' : SUBS[k].lines.map(l => `<div class="ln">` + l.map(([w, st, ti]) => `<span class="w ${st === 'b' ? 'b1' : st === 'hd' ? 'hd' : 's1'}" data-t="${ti}">${w.toLowerCase()}</span>`).join('') + `</div>`).join('');
+    last = k;
+    el.querySelectorAll('.ln').forEach(l => { const w = l.scrollWidth; if (w > 1020) l.style.transform = `scale(${(1020 / w).toFixed(3)})`; });
+  }
+  if (k < 0) return;
+  el.querySelectorAll('.w').forEach(sp => {
+    const p = (t - +sp.dataset.t) / 0.16;
+    sp.style.opacity = cl(p * 2.5);
+    const r = sp.classList.contains('hd') ? -5 : 0;
+    sp.style.transform = `translateY(${(1 - cl(p)) * 14}px) scale(${(0.88 + 0.12 * back(p)).toFixed(3)}) rotate(${r}deg)`;
+  });
+};
+</script></body></html>
