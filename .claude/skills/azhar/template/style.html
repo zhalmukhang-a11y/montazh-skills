@@ -44,6 +44,8 @@ let last = -1, init = false, lastSt = null;
 window.render = t => {
   if (!init) {
     document.querySelector('#head .s').textContent = HEAD.s; document.querySelector('#head .b').innerHTML = HEAD.b;
+    { const hb = document.querySelector('#head .b'); hb.style.display = 'inline-block'; const w = hb.scrollWidth;
+      if (w > 1000) hb.style.fontSize = Math.floor(140 * 1000 / w) + 'px'; }
     document.getElementById('nk').textContent = EV.nick || 'AZHARA_PSYCHOLOGY_';
     const c = EV.card || {}; document.querySelector('#end .s').textContent = c.s ?? 'хотите разобрать свою ситуацию?';
     document.querySelector('#end .b').innerHTML = c.b ?? 'запишитесь<br>на разбор'; document.querySelector('#end .n').textContent = c.n ?? 'ССЫЛКА В ПРОФИЛЕ';
