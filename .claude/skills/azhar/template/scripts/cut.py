@@ -35,8 +35,40 @@ for w in order:
         segs[-1]["words"].append(w); segs[-1]["last"] = w
     else:
         segs.append({"words": [w], "last": w})
+# стык ставим в самую тихую точку рядом с границей слова, чтобы не резать слово и не цеплять соседнее
+import numpy as np
+_pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", a.src, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True).stdout
+_x = np.frombuffer(_pcm, np.int16).astype(np.float32)
+_H = 160; _n = len(_x) // _H
+_rms = np.sqrt((_x[:_n * _H].reshape(_n, _H) ** 2).mean(1) + 1)
+_db = 20 * np.log10(_rms); _db = np.convolve(_db, np.ones(3) / 3, "same")
+def thr(t):
+    i0, i1 = max(0, int((t - 1) * 100)), min(_n, int((t + 1) * 100))
+    return np.percentile(_db[i0:i1], 10) + 9
+def end_cut(t):  # первая точка после слова, где тихо 70 мс подряд (не режем «к/т/п» в конце слова)
+    T = thr(t)
+    for k in range(int((t - 0.02) * 100), int((t + 0.22) * 100)):
+        if (_db[k:k + 10] < T).all(): return k / 100 + 0.03
+    return t + 0.09
+def start_cut(t):  # последняя тихая точка перед словом
+    T = thr(t)
+    for k in range(int((t + 0.02) * 100), int((t - 0.2) * 100), -1):
+        if (_db[k - 7:k] < T).all(): return k / 100 - 0.02
+    return t - 0.09
+for k, s in enumerate(segs):
+    w0, w1 = s["words"][0], s["words"][-1]
+    prev_e = W[w0["i"] - 1]["e"] if w0["i"] - 1 in W else w0["s"] - 0.3
+    next_s = W[w1["i"] + 1]["s"] if w1["i"] + 1 in W else w1["e"] + 0.3
+    s["a"] = w0["s"] - 0.02 if w0.get("hs") else start_cut(w0["s"])  # граница выверена вручную
+    s["b"] = w1["e"] + 0.03 if w1.get("he") else end_cut(w1["e"])
+    s["a"] = max(0, s["a"])
+# куски не должны заходить друг на друга: соседние по исходнику склеиваем в один
+m = []
 for s in segs:
-    s["a"] = max(0, s["words"][0]["s"] - a.pad); s["b"] = s["words"][-1]["e"] + a.pad
+    if m and s["a"] <= m[-1]["b"] + 0.05 and s["words"][0]["s"] >= m[-1]["words"][-1]["e"] - 0.01:
+        m[-1]["words"] += s["words"]; m[-1]["b"] = s["b"]; m[-1]["last"] = s["last"]
+    else: m.append(s)
+segs = m
 
 # размер кадра исходника -> кроп 9:16
 w0, h0 = map(int, subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",

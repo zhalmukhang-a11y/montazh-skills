@@ -3,7 +3,7 @@
 import json
 d = json.load(open('work/subs.json')); P = json.load(open('work/plan.json'))
 KEY = set(k.lower() for k in P.get('keys', []))
-STOP = set('и в на но а что как это они он она мы вы не то же ли бы да вот так там уже всё все его их им ему если когда потом почему потому чтобы тогда тоже может быть этот эта этой своей своём какие что-то какие-то через всегда соответственно'.split())
+STOP = set('и в на но а что как это они он она мы вы не то же ли бы да вот так там уже всё все его их им ему если когда потом почему потому чтобы тогда тоже может быть этот эта этой своей своём какие что-то какие-то через всегда соответственно бұл біз ол мен сен да деп ғой бір осы сол енді қазір тек ғана бар жоқ деген үшін оны өз келу керек алып жатыр кезде'.split())
 W = []
 for s in d['subs']:
     for w, t in s['words']: W.append({'w': w, 's': t})
@@ -12,18 +12,16 @@ ph, cur = [], []
 for i, w in enumerate(W):
     cur.append(w); nx = W[i + 1] if i + 1 < len(W) else None
     gap = nx['s'] - (w.get('end') or nx['s']) if nx else 9
-    if not nx or gap > 0.3 or len(cur) >= 5 or sum(len(x['w']) for x in cur) >= 24 or (len(cur) >= 3 and nx['w'] in ('а', 'но', 'потому', 'когда', 'если', 'почему')):
+    if not nx or gap > 0.3 or len(cur) >= 5 or sum(len(x['w']) for x in cur) >= 24 or nx['w'][:1].isdigit() or (len(cur) >= 3 and nx['w'] in ('а', 'но', 'потому', 'когда', 'если', 'почему', 'өйткені', 'сондықтан', 'бірақ', 'енді', 'сосын')):
         ph.append(cur); cur = []
 subs = []
 for n, p in enumerate(ph):
     ws = [x['w'] for x in p]
     cand = [i for i, w in enumerate(ws) if w.lower().strip('«»?') in KEY]
-    big = cand[0] if cand else max(range(len(ws)), key=lambda i: len(ws[i]) if ws[i].lower() not in STOP else 0)
-    if len(ws[big]) > 13: big = -1
-    hand = -1
-    if len(ws) >= 3 and n % 2 == 0:
-        opts = [i for i in range(len(ws)) if i != big and ws[i].lower() not in STOP and len(ws[i]) >= 4]
-        if opts: hand = opts[-1] if big >= 0 and opts[-1] < big else opts[0]
+    hand = cand[0] if cand else -1          # жёлтый курсив — только ключевое слово
+    rest = [i for i in range(len(ws)) if i != hand and ws[i].lower() not in STOP]
+    big = max(rest, key=lambda i: len(ws[i])) if rest and len(ws) >= 2 else -1
+    if big >= 0 and len(ws[big]) > 13: big = -1
     st = ['b' if i == big else 'hd' if i == hand else 's' for i in range(len(ws))]
     lines = [list(range(0, big)), [big], list(range(big + 1, len(ws)))] if big >= 0 else [list(range((len(ws) + 1) // 2)), list(range((len(ws) + 1) // 2, len(ws)))]
     end = p[-1].get('end') or ph[n + 1][0]['s']

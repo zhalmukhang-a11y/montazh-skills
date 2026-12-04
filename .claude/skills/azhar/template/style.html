@@ -1,24 +1,30 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <style>
-@font-face { font-family: G; src: url(a/Gilroy-ExtraBold.ttf); font-weight: 800; }
-@font-face { font-family: G; src: url(a/Gilroy-Light.ttf); font-weight: 300; }
-@font-face { font-family: Sc; src: url(a/great-vibes-cyrillic-400-normal.woff2); }
-@font-face { font-family: Sc; src: url(a/great-vibes-latin-400-normal.woff2); unicode-range: U+0000-00FF; }
+@font-face { font-family: G; src: url(a/montserrat-cyrillic-800-normal.woff2); font-weight: 800; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: G; src: url(a/montserrat-cyrillic-ext-800-normal.woff2); font-weight: 800; unicode-range: U+0460-052F, U+1C80-1C88, U+20B4; }
+@font-face { font-family: G; src: url(a/montserrat-latin-800-normal.woff2); font-weight: 800; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: G; src: url(a/montserrat-cyrillic-300-normal.woff2); font-weight: 300; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: G; src: url(a/montserrat-cyrillic-ext-300-normal.woff2); font-weight: 300; unicode-range: U+0460-052F, U+1C80-1C88, U+20B4; }
+@font-face { font-family: G; src: url(a/montserrat-latin-300-normal.woff2); font-weight: 300; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Sc; src: url(a/bad-script-cyrillic-400-normal.woff2); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Sc; src: url(a/bad-script-cyrillic-ext-400-normal.woff2); unicode-range: U+0460-052F, U+1C80-1C88, U+20B4; }
+@font-face { font-family: Sc; src: url(a/bad-script-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
 :root { --y: #E6D610; }
 #shade { position: absolute; inset: 0 0 auto 0; height: 560px; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,0)); }
 #head { position: absolute; left: 40px; right: 40px; top: 150px; text-align: center; }
-#head .s { font: 124px/.8 Sc, cursive; word-spacing: .07em; -webkit-text-stroke: 1.5px var(--y); color: var(--y); transform: rotate(-4deg); display: inline-block; margin-bottom: 4px; text-shadow: 0 3px 12px rgba(0,0,0,.4); }
-#head .b { font: 800 140px/.78 G, sans-serif; color: #fff; letter-spacing: -1px; word-spacing: -.03em; text-shadow: 0 5px 20px rgba(0,0,0,.45); }
+#head .s { font: 124px/.8 Sc, cursive; white-space: nowrap; word-spacing: .07em; -webkit-text-stroke: 1.5px var(--y); color: var(--y); transform: rotate(-4deg); display: inline-block; margin-bottom: 4px; text-shadow: 0 3px 12px rgba(0,0,0,.4); }
+#head .b { font: 800 108px/.78 G, sans-serif; color: #fff; letter-spacing: -1px; word-spacing: -.03em; text-shadow: 0 5px 20px rgba(0,0,0,.45); }
 #num { position: absolute; left: 0; right: 0; top: 930px; text-align: center; font: 800 440px/1 G, sans-serif; color: rgba(255,255,255,.28); letter-spacing: -10px; }
 #sub { position: absolute; left: 20px; right: 20px; top: 1120px; font-size: 0; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ln { white-space: nowrap; line-height: 0; width: max-content; }
 .w { display: inline-block; margin: 0 .09em; color: #fff; letter-spacing: -1px; text-shadow: 0 3px 14px rgba(0,0,0,.45); opacity: 0; }
-.s1 { font: 800 66px/.72 G, sans-serif; }
-.b1 { font: 800 82px/.7 G, sans-serif; }
-.hd { font: 96px/.72 Sc, cursive; word-spacing: 0; -webkit-text-stroke: 1.2px var(--y); color: var(--y); letter-spacing: 0; position: relative; top: -3px; }
+.s1 { font: 800 66px/.86 G, sans-serif; }
+.b1 { font: 800 82px/.84 G, sans-serif; }
+.hd { font: 96px/.84 Sc, cursive; word-spacing: 0; -webkit-text-stroke: 1.2px var(--y); color: var(--y); letter-spacing: 0; position: relative; top: -3px; }
 #nick { position: absolute; left: 0; right: 0; top: 1452px; text-align: center; font: 300 44px G, sans-serif; color: rgba(255,255,255,.88); letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
 #nick svg { width: 34px; height: 34px; vertical-align: -5px; margin-left: 6px; }
 #st { position: absolute; width: 400px; height: 300px; top: 1540px; }
@@ -44,8 +50,9 @@ let last = -1, init = false, lastSt = null;
 window.render = t => {
   if (!init) {
     document.querySelector('#head .s').textContent = HEAD.s; document.querySelector('#head .b').innerHTML = HEAD.b;
+    { const hs = document.querySelector('#head .s'); const ws = hs.scrollWidth; if (ws > 960) hs.style.fontSize = Math.floor(124 * 960 / ws) + 'px'; }
     { const hb = document.querySelector('#head .b'); hb.style.display = 'inline-block'; const w = hb.scrollWidth;
-      if (w > 1000) hb.style.fontSize = Math.floor(140 * 1000 / w) + 'px'; }
+      if (w > 820) hb.style.fontSize = Math.floor(108 * 820 / w) + 'px'; }
     document.getElementById('nk').textContent = EV.nick || 'AZHARA_PSYCHOLOGY_';
     const c = EV.card || {}; document.querySelector('#end .s').textContent = c.s ?? 'хотите разобрать свою ситуацию?';
     document.querySelector('#end .b').innerHTML = c.b ?? 'запишитесь<br>на разбор'; document.querySelector('#end .n').textContent = c.n ?? 'ССЫЛКА В ПРОФИЛЕ';
