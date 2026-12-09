@@ -146,6 +146,7 @@ window.setup = d => {
     }
     if (I.type === 'strike') h += `<div class="q Wt">${I.title}<div class="strike"></div></div>` + (I.cap ? `<div class="c Y" style="margin-top:34px;font-size:84px">${I.cap}</div>` : '');
     e.innerHTML = I.mode === 'side' ? h : `<div class="box">${h}</div>`;
+    if (I.top) e.style.top = I.top + "px";
     box.appendChild(e); insEls.push(e);
   });
 };
