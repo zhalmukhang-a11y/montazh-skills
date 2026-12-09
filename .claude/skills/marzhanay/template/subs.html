@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><title>Overlay</title>
+<style>
+@font-face { font-family: Osw; src: url(a/Oswald.ttf); font-weight: 200 700; }
+@font-face { font-family: Mont; src: url(a/Montserrat-600.ttf); font-weight: 600; }
+@font-face { font-family: Mont; src: url(a/Montserrat-700.ttf); font-weight: 700; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+:root { --yel: #FFF3A0; --glow: rgba(255, 210, 50, .9); }
+.Y { font-family: Osw, sans-serif; font-weight: 700; text-transform: uppercase; color: var(--yel);
+  text-shadow: 0 2px 3px rgba(0,0,0,.95), 0 4px 14px rgba(0,0,0,.85), 0 0 30px rgba(0,0,0,.6), 0 0 12px rgba(255,205,40,.55); }
+.Wt { font-family: Mont, sans-serif; font-weight: 600; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.95), 0 3px 12px rgba(0,0,0,.9), 0 0 26px rgba(0,0,0,.6); }
+
+/* ХУК (Pinterest-1: сызық + шеңбер) */
+#hook { position: absolute; left: 80px; right: 80px; top: 1180px; opacity: 0; }
+#hook .line { position: relative; height: 4px; background: #fff; border-radius: 2px; margin: 0 0 26px 30px; box-shadow: 0 0 10px rgba(255,255,255,.7); }
+#hook .dot { position: absolute; left: -30px; top: -15px; width: 34px; height: 34px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 10px rgba(255,255,255,.7); }
+#hook .dot::after { content: ''; position: absolute; inset: 6px; background: #fff; border-radius: 50%; }
+#hook .big { font-size: 96px; line-height: 1.0; letter-spacing: -1px; }
+#hook .small { margin-top: 14px; font-size: 38px; line-height: 1.2; }
+
+/* СУБТИТРЫ (Pinterest-2: кішкене ақ жол + үлкен акцент сөз) */
+#sub { position: absolute; left: 60px; right: 60px; top: 1220px; text-align: center; }
+/* мягкая тёмная тень-пятно за текстом — глушит шум фона */
+#sub::before, #hook::before { content: ''; position: absolute; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.88) 0%, rgba(0,0,0,.72) 30%, rgba(0,0,0,.38) 52%, rgba(0,0,0,.12) 64%, rgba(0,0,0,0) 72%); }
+#sub > *, #hook > * { position: relative; z-index: 1; }
+#sub::before { left: -140px; right: -140px; top: -150px; bottom: -150px; }
+#hook::before { left: -170px; right: -170px; top: -170px; bottom: -170px; }
+#sub .s1 { font-size: 42px; line-height: 1.2; min-height: 50px; }
+#sub .s3 { margin-top: 6px; }
+#sub .s1 span { display: inline-block; margin: 0 7px; }
+#sub .s2 { display: inline-block; font-size: 92px; line-height: 1.05; letter-spacing: -1px; white-space: nowrap; transform-origin: 50% 60%; }
+
+/* INSTAGRAM */
+#ig { position: absolute; top: 250px; left: 0; right: 0; display: flex; justify-content: center; }
+#ig .pill { display: flex; align-items: center; gap: 14px; padding: 12px 26px 12px 16px; border-radius: 40px;
+  background: rgba(0,0,0,.45); border: 1.5px solid rgba(255,255,255,.25); font: 600 34px/1 Mont, sans-serif; color: #fff; }
+#ig svg { width: 44px; height: 44px; }
+
+/* ФИНАЛ */
+#end { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 80% at 50% 42%, rgba(30,22,8,.6), rgba(6,5,3,.88) 75%); }
+#end .box { position: absolute; left: 80px; right: 80px; top: 520px; text-align: center; }
+#end .ig { width: 170px; height: 170px; margin: 0 auto 34px; filter: drop-shadow(0 0 24px rgba(255,120,80,.45)); }
+#end .lead { font-size: 44px; line-height: 1.3; }
+#end .handle { margin: 26px 0 30px; font-size: 86px; line-height: 1; text-transform: none; }
+#end .btn { display: inline-flex; align-items: center; gap: 14px; padding: 20px 46px; border-radius: 60px; background: #FFE45C; color: #1a1406;
+  font: 700 44px/1 Mont, sans-serif; box-shadow: 0 0 30px rgba(255,210,50,.55); }
+#end .share { margin-top: 64px; display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 42px; line-height: 1.3; }
+#end .share svg { flex: none; width: 64px; height: 64px; }
+
+/* ВСТАВКИ */
+.ins { position: absolute; opacity: 0; }
+.ins.full { inset: 0; background: radial-gradient(120% 80% at 50% 40%, rgba(30,22,8,.55), rgba(6,5,3,.82) 75%); }
+.ins.full .box { position: absolute; left: 70px; right: 70px; top: 560px; text-align: center; }
+.ins.side { right: 30px; top: 360px; width: 520px; padding: 34px 34px 30px; border-radius: 34px;
+  background: rgba(14,12,8,.86); border: 2px solid rgba(255,230,120,.35); box-shadow: 0 0 40px rgba(255,200,40,.18), 0 20px 50px rgba(0,0,0,.5); }
+.ins .t { font-size: 60px; line-height: 1.02; margin-bottom: 22px; }
+.ins.full .t { font-size: 116px; line-height: 1.0; margin-bottom: 30px; }
+.ins .c { font-size: 44px; line-height: 1.25; }
+.ins .it { display: flex; align-items: center; gap: 16px; margin: 14px 0; font-size: 40px; line-height: 1.15; opacity: 0; text-align: left; }
+.ins.full .it { justify-content: center; font-size: 64px; margin: 22px 0; }
+.ins .it .ck { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #FFE45C; box-shadow: 0 0 14px var(--glow); display: grid; place-items: center; }
+.ins .it .ck svg { width: 26px; height: 26px; }
+.ins .arrow { font: 700 54px/1 Mont; color: #FFE45C; text-shadow: 0 0 12px var(--glow); margin: 4px 0; opacity: 0; text-align: center; }
+.ins .q { position: relative; display: inline-block; font-size: 72px; line-height: 1.15; padding: 0 10px; }
+.ins .strike { position: absolute; left: -10px; top: 52%; height: 12px; width: 0; background: #ff4b3e; border-radius: 6px; box-shadow: 0 0 18px rgba(255,60,40,.8); transform: rotate(-4deg); }
+.ins .av { display: block; width: 156px; height: 156px; border-radius: 50%; padding: 6px; margin: 0 0 20px;
+  background: linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); }
+.ins .av img { width: 100%; height: 100%; border-radius: 50%; display: block; border: 4px solid #0e0c08; }
+.ins .igh { display: flex; align-items: center; gap: 12px; margin-top: 14px; font: 600 28px/1.1 Mont, sans-serif; color: #fff; white-space: nowrap; }
+.ins .igh svg { flex: none; width: 42px; height: 42px; }
+.ins .nw { white-space: nowrap; }
+.ins.vid { inset: 0; }
+.ins.vid .box { position: absolute; left: 60px; right: 60px; top: 1190px; text-align: center; }
+.ins.vid .box::before { content: ''; position: absolute; left: -120px; right: -120px; top: -140px; bottom: -140px; z-index: 0;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.85) 0%, rgba(0,0,0,.65) 32%, rgba(0,0,0,.3) 54%, rgba(0,0,0,0) 72%); }
+.ins.vid .box > * { position: relative; z-index: 1; }
+.ins.vid .t { font-size: 86px; line-height: 1.02; margin: 0; }
+.ins .icon { margin: 0 auto 26px; width: 230px; height: 230px; }
+</style></head><body>
+<div id="ig"><div class="pill">
+  <svg viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset=".85" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>
+  <rect x="3" y="3" width="42" height="42" rx="12" fill="url(#g)"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="6.3" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="32.5" cy="15.5" r="2.1" fill="#fff"/></svg>
+  <span>@marzhanay.edilkyzy</span></div></div>
+<div id="hook"><div class="line"><div class="dot"></div></div><div class="big Y"></div><div class="small Wt"></div></div>
+<div id="sub"><div class="s1 Wt"></div><div class="s2 Y"></div><div class="s1 s3 Wt"></div></div>
+<div id="inss"></div>
+<div id="end"><div class="box">
+  <svg class="ig" viewBox="0 0 48 48"><defs><linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".35" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset=".85" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs>
+  <rect x="3" y="3" width="42" height="42" rx="12" fill="url(#g2)"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="6.3" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="32.5" cy="15.5" r="2.1" fill="#fff"/></svg>
+  <div class="lead Wt">Пайдалы ақпараттарды<br>жіберіп алмау үшін<br>парақшаға тіркеліп алыңыз</div>
+  <div class="handle Y">@marzhanay.edilkyzy</div>
+  <div class="btn">+ Тіркелу</div>
+  <div class="share Wt"><svg viewBox="0 0 24 24"><path d="M21.5 3.5L2.8 10.6c-.8.3-.8 1.4 0 1.7l6.3 2.3 2.3 6.3c.3.8 1.4.8 1.7 0z" fill="none" stroke="#FFE45C" stroke-width="1.8" stroke-linejoin="round"/><path d="M21.5 3.5L9.1 14.6" stroke="#FFE45C" stroke-width="1.8" stroke-linecap="round"/></svg><span>Бала тәрбиелеп отырған<br>ата-анаға жіберіңіз</span></div>
+</div></div>
+<script>
+const cl = x => Math.min(1, Math.max(0, x));
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ease = x => 1 - Math.pow(1 - cl(x), 3);
+const CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#1a1406" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONS = {
+  brain: `<svg viewBox="0 0 200 200" class="icon"><g fill="none" stroke="#FFE45C" stroke-width="7" stroke-linecap="round" style="filter:drop-shadow(0 0 10px rgba(255,210,50,.9))">
+    <path d="M100 40c-12-16-44-14-50 8-20 2-30 24-20 40-14 12-10 38 8 44 0 20 22 32 40 24 8 10 18 10 22 4z"/><path d="M100 40c12-16 44-14 50 8 20 2 30 24 20 40 14 12 10 38-8 44 0 20-22 32-40 24-8 10-18 10-22 4z"/><path d="M100 40v120"/></g>
+    <g fill="none" stroke="#ff5b45" stroke-width="5" stroke-linecap="round"><path d="M45 85c10-14 22 8 32-6s18 12 28-2 16 10 26-4 14 8 22-2"/><path d="M50 118c12 10 20-12 30 0s16-10 28 2 18-8 26 4 12-6 18 2"/></g></svg>`,
+  warn: `<svg viewBox="0 0 200 200" class="icon"><g style="filter:drop-shadow(0 0 12px rgba(255,210,50,.9))"><path d="M100 22L184 170H16z" fill="none" stroke="#FFE45C" stroke-width="9" stroke-linejoin="round"/><rect x="93" y="70" width="14" height="56" rx="7" fill="#FFE45C"/><circle cx="100" cy="146" r="9" fill="#FFE45C"/></g></svg>`,
+  child: `<svg viewBox="0 0 200 200" class="icon"><g fill="none" stroke="#FFE45C" stroke-width="8" stroke-linecap="round" style="filter:drop-shadow(0 0 10px rgba(255,210,50,.9))"><circle cx="100" cy="60" r="30"/><path d="M60 180v-40c0-26 18-44 40-44s40 18 40 44v40"/><path d="M60 130l-24 20M140 130l24 20"/></g></svg>`,
+};
+let D, insEls = [], lastC = -2;
+window.setup = d => {
+  D = d;
+  const hk = document.getElementById('hook');
+  hk.querySelector('.big').textContent = d.hook.big; hk.querySelector('.small').textContent = d.hook.small;
+  if (d.hookOneLine) { const bg = hk.querySelector('.big'); bg.style.whiteSpace = 'nowrap'; bg.style.display = 'inline-block';
+    const r = 900 / bg.scrollWidth; if (r < 1) bg.style.fontSize = Math.floor(96 * r) + 'px'; }
+  const box = document.getElementById('inss');
+  d.inserts.forEach(I => {
+    const e = document.createElement('div');
+    e.className = 'ins ' + (I.mode || 'full');
+    let h = '';
+    if (I.icon) h += ICONS[I.icon];
+    if (I.type === 'big') h += `<div class="t Y">${I.title}</div>` + (I.cap ? `<div class="c Wt">${I.cap}</div>` : '');
+    if (I.type === 'list') h += `<div class="t Y">${I.title}</div>` + I.items.map(x => `<div class="it Wt"><span class="ck">${CK}</span><span>${x[0]}</span></div>`).join('');
+    if (I.type === 'chain') h += (I.title ? `<div class="t Y">${I.title}</div>` : '') + I.items.map((x, k) => (k ? '<div class="arrow">↓</div>' : '') + `<div class="it Wt" style="justify-content:center;font-size:${I.mode==='side'?40:62}px">${x[0]}</div>`).join('');
+    if (I.type === 'igcard') { const ig = document.querySelector('#ig svg').outerHTML;
+      h += (I.avatar ? `<div class="av"><img src="a/${I.avatar}"></div>` : '') + `<div class="t Y nw">${I.title}</div>` + (I.cap ? `<div class="c Wt" style="font-size:36px">${I.cap}</div>` : '') + `<div class="igh">${ig}<span>${I.handle}</span></div>`; }
+    if (I.type === 'vid') h += `<div class="t Y">${I.title}</div>`;
+    if (I.type === 'brain') {
+      // голова ребёнка в профиль + мозг + нейронная сеть
+      let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      const P = []; while (P.length < 46) { const x = 330 + rnd() * 380, y = 250 + rnd() * 260; if (((x - 520) / 190) ** 2 + ((y - 380) / 135) ** 2 < 1) P.push([x, y]); }
+      const L = []; P.forEach((a, i) => P.forEach((b, j) => { if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 95) L.push([a, b]); }));
+      L.sort((u, v) => Math.hypot(u[0][0] - 520, u[0][1] - 380) - Math.hypot(v[0][0] - 520, v[0][1] - 380));
+      I._n = L.length;
+      h += `<svg class="brainsvg" viewBox="0 0 1040 900" style="width:940px;height:813px;display:block;margin:-120px auto 0">
+        <defs><filter id="gl"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M300 520 C240 300 380 140 560 150 C760 160 860 330 820 470 C845 500 880 540 850 565 C835 580 815 585 820 610 C825 640 800 650 790 665 C800 700 770 730 720 730 L690 730 C690 780 700 820 720 860 L420 860 C430 790 420 720 380 680 C330 630 310 580 300 520 Z"
+          fill="rgba(255,240,200,.06)" stroke="rgba(255,255,255,.75)" stroke-width="5"/>
+        <g class="br" style="transform-origin:520px 380px">
+          <path d="M340 400 C320 300 410 235 520 240 C630 235 720 300 705 395 C700 470 640 515 560 515 C520 530 470 525 430 505 C370 480 345 450 340 400 Z" fill="rgba(255,214,60,.10)" stroke="#FFE45C" stroke-width="5" filter="url(#gl)"/>
+          ${L.map(([a, b], k) => `<line class="nl" data-k="${k}" x1="${a[0].toFixed(0)}" y1="${a[1].toFixed(0)}" x2="${b[0].toFixed(0)}" y2="${b[1].toFixed(0)}" stroke="#FFE45C" stroke-width="2.6" opacity="0" filter="url(#gl)"/>`).join('')}
+          ${P.map(([x, y], k) => `<circle class="nd" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="#FFF3A0" opacity="0" filter="url(#gl)"/>`).join('')}
+        </g></svg>
+        <div class="age Y" style="font-size:120px;line-height:1;margin-top:-40px">0 жас</div>
+        <div class="c Wt" style="margin-top:18px">${I.cap}</div>`;
+    }
+    if (I.type === 'strike') h += `<div class="q Wt">${I.title}<div class="strike"></div></div>` + (I.cap ? `<div class="c Y" style="margin-top:34px;font-size:84px">${I.cap}</div>` : '');
+    e.innerHTML = I.mode === 'side' ? h : `<div class="box">${h}</div>`;
+    box.appendChild(e); insEls.push(e);
+  });
+};
+window.render = t => {
+  // финал
+  const en = document.getElementById('end'), ea = D.endAt ? cl((t - D.endAt) / 0.35) : 0;
+  en.style.opacity = ea.toFixed(3);
+  if (ea > 0) {
+    const b = en.querySelector('.box'); b.style.transform = `translateY(${((1 - ease(ea)) * 40).toFixed(1)}px)`;
+    const bt = en.querySelector('.btn'), pb = (t - D.endAt - 0.6) / 0.3;
+    bt.style.transform = `scale(${(0.6 + 0.4 * back(pb) + (pb > 1 ? 0.04 * Math.sin((t - D.endAt) * 6) : 0)).toFixed(3)})`; bt.style.opacity = cl(pb * 3);
+    const sh = en.querySelector('.share'); sh.style.opacity = cl((t - D.endAt - 1.1) / 0.3);
+  }
+  document.getElementById('ig').style.opacity = (1 - ea).toFixed(3);
+  // хук
+  const hk = document.getElementById('hook'), H = D.hook;
+  const ho = cl((t - H.end) / 0.3);
+  hk.style.opacity = (1 - ho).toFixed(3);
+  hk.querySelector('.line').style.width = (780 * (t < 0.03 ? 1 : 1)) + 'px';
+  hk.style.transform = `translateY(${(-30 * ho).toFixed(1)}px)`;
+  // вставки
+  let fullOn = false;
+  D.inserts.forEach((I, k) => {
+    const e = insEls[k];
+    const a = cl((t - I.t0) / 0.22), b = cl((I.t1 - t) / 0.22), v = Math.min(a, b);
+    e.style.opacity = v.toFixed(3);
+    if (v > 0 && ((I.mode || 'full') === 'full' || I.mode === 'vid')) fullOn = true;
+    if (v <= 0) return;
+    e.style.transform = I.mode === 'vid' ? 'none' : ((I.mode === 'side' ? `translateX(${((1 - ease(a)) * 60).toFixed(1)}px)` : '') + ` scale(${(0.94 + 0.06 * ease(a)).toFixed(3)})`);
+    const tt = e.querySelector('.t'); if (tt) tt.style.transform = `scale(${(0.7 + 0.3 * back((t - I.t0) / 0.35)).toFixed(3)})`;
+    const its = e.querySelectorAll('.it'), ars = e.querySelectorAll('.arrow');
+    (I.items || []).forEach((x, j) => {
+      const p = cl((t - x[1]) / 0.25);
+      its[j].style.display = t >= x[1] - 0.02 ? 'flex' : 'none'; its[j].style.opacity = p; its[j].style.transform = `translateY(${((1 - ease(p)) * 24).toFixed(1)}px)`;
+      if (j && ars[j - 1]) { ars[j - 1].style.opacity = p; ars[j - 1].style.display = t >= x[1] - 0.02 ? 'block' : 'none'; }
+    });
+    if (I.type === 'brain') {
+      const q = cl((t - I.t0) / Math.max(0.5, I.t1 - I.t0 - 0.4));
+      e.querySelector('.br').style.transform = `scale(${(0.55 + 0.45 * ease(q)).toFixed(3)})`;
+      e.querySelectorAll('.nl').forEach(l => { l.setAttribute('opacity', (+l.dataset.k / I._n) < q ? 0.9 : 0); });
+      const nd = e.querySelectorAll('.nd'); nd.forEach((c, k) => c.setAttribute('opacity', k / nd.length < q * 1.1 ? 1 : 0));
+      e.querySelector('.age').textContent = Math.min(5, Math.floor(q * 5.999)) + ' жас';
+    }
+    const st = e.querySelector('.strike');
+    if (st) st.style.width = `calc((100% + 20px) * ${ease((t - I.ts) / 0.35).toFixed(3)})`;
+  });
+  // субтитры
+  const sub = document.getElementById('sub');
+  
+  const tS = t; t = t + 0.08;  // субтитр сәл ерте — дауыстан қалмасын
+  const C = D.chunks, c = C.findIndex(x => t >= x.t && t < x.end);
+  if (c !== lastC) {
+    sub.querySelector('.s1').innerHTML = c < 0 ? '' : C[c].small.map(([w]) => `<span>${w}</span>`).join('');
+    sub.querySelector('.s3').innerHTML = c < 0 ? '' : C[c].after.map(([w]) => `<span>${w}</span>`).join('');
+    const s2 = sub.querySelector('.s2');
+    s2.textContent = c < 0 ? '' : C[c].big[0];
+    s2.style.fontSize = '92px';
+    if (c >= 0) { const r = 940 / s2.scrollWidth; if (r < 1) s2.style.fontSize = Math.floor(92 * r) + 'px'; }
+    lastC = c;
+  }
+  sub.style.opacity = (c < 0 || t < H.end + 0.05 || fullOn || ea > 0) ? 0 : 1;
+  if (c < 0) return;
+  const AL = C[c].small.concat(C[c].after);
+  [...sub.querySelectorAll('.s1 span')].forEach((sp, i) => {
+    const p = (t - AL[i][1]) / 0.16;
+    sp.style.opacity = cl(p * 3); sp.style.transform = D.soft ? 'none' : `translateY(${((1 - cl(p)) * 14).toFixed(1)}px)`;
+  });
+  const s2 = sub.querySelector('.s2'), p2 = (t - C[c].big[1]) / 0.2;
+  s2.style.opacity = D.soft ? cl(p2 * 1.5) : cl(p2 * 3); s2.style.transform = D.soft ? `scale(${(0.96 + 0.04 * ease(p2)).toFixed(3)})` : `scale(${(0.55 + 0.45 * back(p2)).toFixed(3)})`;
+};
+</script></body></html>
