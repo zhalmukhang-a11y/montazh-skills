@@ -1,0 +1,105 @@
+# Ретушь «Улболсын»: тегіс тері + табиғи қызыл ерін. Запуск: python3 retouch.py in.mp4 out.mp4 face_landmarker.task [секунд_для_превью]
+import sys, subprocess, numpy as np, cv2
+import mediapipe as mp
+from mediapipe.tasks.python import vision, BaseOptions
+
+SRC, DST, MODEL = sys.argv[1], sys.argv[2], sys.argv[3]
+LIMIT = float(sys.argv[4]) if len(sys.argv) > 4 else None  # seconds for preview
+_pr = subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,r_frame_rate','-of','csv=p=0',SRC],capture_output=True,text=True).stdout.strip().split(',')
+W, H = int(_pr[0]), int(_pr[1]); _n, _d = _pr[2].split('/'); FPS = round(int(_n) / int(_d), 3)
+
+OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]
+L_EYE = [33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7]
+R_EYE = [263,466,388,387,386,385,384,398,362,382,381,380,374,373,390,249]
+L_BROW = [70,63,105,66,107,55,65,52,53,46]
+R_BROW = [300,293,334,296,336,285,295,282,283,276]
+LIPS = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]
+INNER = [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]
+LIPK = 0.7
+NOSTR = [98, 97, 2, 326, 327, 294, 278, 48, 64]
+
+lm = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+    base_options=BaseOptions(model_asset_path=MODEL), running_mode=vision.RunningMode.VIDEO, num_faces=1))
+
+dec = ['ffmpeg','-v','error','-i',SRC] + (['-t',str(LIMIT)] if LIMIT else []) + ['-f','rawvideo','-pix_fmt','bgr24','-']
+enc = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
+       '-i',SRC,'-map','0:v','-map','1:a?','-c:v','libx264','-crf','21','-preset','slow','-pix_fmt','yuv420p',
+       '-c:a','copy','-shortest','-movflags','+faststart',DST]
+pin = subprocess.Popen(dec, stdout=subprocess.PIPE)
+pout = subprocess.Popen(enc, stdin=subprocess.PIPE)
+
+prev_pts = None
+i = 0
+fs = W * H * 3
+while True:
+    buf = pin.stdout.read(fs)
+    if len(buf) < fs: break
+    img = np.frombuffer(buf, np.uint8).reshape(H, W, 3).copy()
+    rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    res = lm.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), int(i * 1000 / FPS))
+    if res.face_landmarks:
+        pts = np.array([[p.x * W, p.y * H] for p in res.face_landmarks[0]], np.float32)
+        if prev_pts is not None and np.abs(pts - prev_pts).mean() < 25:
+            pts = 0.5 * pts + 0.5 * prev_pts  # temporal smoothing of mask
+        prev_pts = pts
+        P = lambda idx: pts[idx].astype(np.int32)
+        fw = np.linalg.norm(pts[454] - pts[234])
+        x0, y0 = pts[:, 0].min(), pts[:, 1].min()
+        x1, y1 = pts[:, 0].max(), pts[:, 1].max()
+        pad = int(fw * 0.35)
+        cx0, cy0 = max(0, int(x0) - pad), max(0, int(y0) - pad)
+        cx1, cy1 = min(W, int(x1) + pad), min(H, int(y1 + fw * 0.75))
+        crop = img[cy0:cy1, cx0:cx1].astype(np.float32) / 255.0
+        off = np.array([cx0, cy0])
+        Q = lambda idx: (pts[idx] - off).astype(np.int32)
+        h, w = crop.shape[:2]
+        m = np.zeros((h, w), np.float32)
+        cv2.fillPoly(m, [Q(OVAL)], 1.0)
+        # neck area under the chin, restricted by skin colour
+        chin = pts[152] - off
+        neck = np.zeros_like(m)
+        nw = fw * 0.42
+        cv2.fillPoly(neck, [np.array([[chin[0]-nw, chin[1]-fw*0.25],[chin[0]+nw, chin[1]-fw*0.25],
+                                      [chin[0]+nw*1.1, chin[1]+fw*0.5],[chin[0]-nw*1.1, chin[1]+fw*0.5]], np.int32)], 1.0)
+        ycc = cv2.cvtColor((crop * 255).astype(np.uint8), cv2.COLOR_BGR2YCrCb)
+        skin = cv2.inRange(ycc, (40, 141, 85), (255, 178, 125)).astype(np.float32) / 255
+        skin = cv2.GaussianBlur(skin, (0, 0), 3)
+        m = np.maximum(m, neck * skin)
+        hole = np.zeros_like(m)
+        for poly, dil in ((L_EYE, .25), (R_EYE, .25), (L_BROW, .05), (R_BROW, .05), (LIPS, .12), (NOSTR, .0)):
+            q = Q(poly)
+            c = q.mean(0)
+            q2 = (c + (q - c) * (1 + dil * 4)).astype(np.int32)
+            cv2.fillPoly(hole, [cv2.convexHull(q2)] if poly in (L_BROW, R_BROW) else [q2], 1.0)
+        hole = cv2.dilate(hole, None, iterations=max(1, int(fw * 0.03)))
+        m = m * (1 - hole)
+        m = cv2.GaussianBlur(m, (0, 0), fw * 0.025)
+        lip_hard = np.zeros_like(m); cv2.fillPoly(lip_hard, [Q(LIPS)], 1.0)
+        lip_guard = cv2.GaussianBlur(cv2.dilate(lip_hard, None, iterations=max(1, int(fw*0.02))), (0, 0), fw*0.01)
+        m = m * (1 - lip_guard)
+        m = m * skin.clip(0.35, 1) if False else m
+        # smoothing: guided filter (edge-aware) + keep a bit of fine texture
+        r = max(4, int(fw * 0.03))
+        smooth = cv2.ximgproc.guidedFilter(crop, crop, r, 0.0025)
+        fine = crop - cv2.GaussianBlur(crop, (0, 0), 1.2)
+        smooth = smooth + 0.6 * fine
+        # gentle even glow: lift shadows/wrinkle darkness slightly
+        a = (m * 0.7)[..., None]
+        out = crop * (1 - a) + smooth * a
+        # lip colour: outer lips minus inner mouth -> richer red
+        inner = np.zeros_like(m); cv2.fillPoly(inner, [Q(INNER)], 1.0)
+        lm_ = np.clip(lip_hard - cv2.dilate(inner, None, iterations=2), 0, 1)
+        lm_ = cv2.GaussianBlur(lm_, (0, 0), max(1.5, fw * 0.006))[..., None]
+        o8 = np.clip(out * 255, 0, 255).astype(np.uint8)
+        hsv = cv2.cvtColor(o8, cv2.COLOR_BGR2HSV).astype(np.float32)
+        hh = hsv[..., 0]; hh = np.where(hh > 90, hh - 180, hh)
+        hsv[..., 0] = (hh * 0.4 + (-2) * 0.6) % 180
+        hsv[..., 1] = np.clip(hsv[..., 1] * 1.65 + 18, 0, 255)
+        hsv[..., 2] = hsv[..., 2] * 0.88
+        red = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32) / 255
+        out = out * (1 - lm_ * LIPK) + red * (lm_ * LIPK)
+        img[cy0:cy1, cx0:cx1] = np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
+    pout.stdin.write(img.tobytes())
+    i += 1
+    if i % 300 == 0: print(i, flush=True)
+pout.stdin.close(); pout.wait(); print('done', i)
