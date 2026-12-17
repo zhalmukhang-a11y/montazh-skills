@@ -11,6 +11,6 @@ for i in range(0,len(a)-win,hop):
     out.append([round(i/sr,2),round(e,4),round(f0,1)])
 json.dump(out,open("work/pitch.json","w"))
 f=np.array([o[2] for o in out]);t=np.array([o[0] for o in out])
-for s in range(0,81,2):
+for s in range(0,int(t[-1])+1,2):
     m=(t>=s)&(t<s+2)&(f>0)
     print(s,int(np.median(f[m])) if m.sum()>5 else '-',end=' | ')
