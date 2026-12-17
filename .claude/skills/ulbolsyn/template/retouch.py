@@ -15,7 +15,13 @@ L_BROW = [70,63,105,66,107,55,65,52,53,46]
 R_BROW = [300,293,334,296,336,285,295,282,283,276]
 LIPS = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]
 INNER = [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]
+# Режимы: обычный — STRENGTH 0.7, TEXTURE 0.6, LIFT 0, LIPK 0.7
+#         «без морщин, лицо подтянуто» — STRENGTH 0.82, TEXTURE 0.45, LIFT 0.035, LIPK 0.62
 LIPK = 0.7
+STRENGTH = 0.7
+TEXTURE = 0.6
+LIFT = 0.0
+JAW = [132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361]
 NOSTR = [98, 97, 2, 326, 327, 294, 278, 48, 64]
 
 lm = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
@@ -49,8 +55,29 @@ while True:
         pad = int(fw * 0.35)
         cx0, cy0 = max(0, int(x0) - pad), max(0, int(y0) - pad)
         cx1, cy1 = min(W, int(x1) + pad), min(H, int(y1 + fw * 0.75))
-        crop = img[cy0:cy1, cx0:cx1].astype(np.float32) / 255.0
         off = np.array([cx0, cy0])
+        if LIFT > 0:
+            cr8 = img[cy0:cy1, cx0:cx1]
+            hh_, ww_ = cr8.shape[:2]
+            gy, gx = np.mgrid[0:hh_, 0:ww_].astype(np.float32)
+            dxm = np.zeros_like(gx); dym = np.zeros_like(gy)
+            ctr = pts[1] - off; sg2 = 2 * (fw * 0.11) ** 2
+            for j in JAW:
+                pj = pts[j] - off
+                d = (ctr - pj); d = d / (np.linalg.norm(d) + 1e-6)
+                mv = d * fw * LIFT + np.array([0, -fw * LIFT * 0.5])
+                tgt = pj + mv
+                wgt = np.exp(-((gx - tgt[0]) ** 2 + (gy - tgt[1]) ** 2) / sg2)
+                dxm += wgt * mv[0]; dym += wgt * mv[1]
+            nrm = np.maximum(1.0, np.sqrt(dxm ** 2 + dym ** 2) / (fw * LIFT * 1.2))
+            dxm /= nrm; dym /= nrm
+            lg = np.zeros((hh_, ww_), np.float32)
+            cv2.fillPoly(lg, [cv2.convexHull((pts[LIPS] - off).astype(np.int32))], 1.0)
+            lg = cv2.dilate(lg, None, iterations=max(1, int(fw * 0.06)))
+            lg = cv2.GaussianBlur(lg, (0, 0), fw * 0.04)
+            dxm *= (1 - lg); dym *= (1 - lg)
+            img[cy0:cy1, cx0:cx1] = cv2.remap(cr8, gx - dxm, gy - dym, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        crop = img[cy0:cy1, cx0:cx1].astype(np.float32) / 255.0
         Q = lambda idx: (pts[idx] - off).astype(np.int32)
         h, w = crop.shape[:2]
         m = np.zeros((h, w), np.float32)
@@ -82,9 +109,9 @@ while True:
         r = max(4, int(fw * 0.03))
         smooth = cv2.ximgproc.guidedFilter(crop, crop, r, 0.0025)
         fine = crop - cv2.GaussianBlur(crop, (0, 0), 1.2)
-        smooth = smooth + 0.6 * fine
+        smooth = smooth + TEXTURE * fine
         # gentle even glow: lift shadows/wrinkle darkness slightly
-        a = (m * 0.7)[..., None]
+        a = (m * STRENGTH)[..., None]
         out = crop * (1 - a) + smooth * a
         # lip colour: outer lips minus inner mouth -> richer red
         inner = np.zeros_like(m); cv2.fillPoly(inner, [Q(INNER)], 1.0)
