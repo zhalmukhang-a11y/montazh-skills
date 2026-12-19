@@ -23,7 +23,7 @@ html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hi
 .box:before{left:-12px;top:-12px;border-right:0;border-bottom:0} .box:after{right:-12px;bottom:-12px;border-left:0;border-top:0}
 .box i:before{right:-12px;top:-12px;border-left:0;border-bottom:0} .box i:after{left:-12px;bottom:-12px;border-right:0;border-top:0}
 .wh{font:600 46px/1.05 M;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.6)}
-.ky{font:800 66px/1.0 M;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.ky{font:800 66px/1.0 M;text-shadow:0 3px 12px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.9)}
 #handle{left:0;right:0;top:1640px;text-align:center;font:800 32px M;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 #handle i{display:inline-block;width:30px;height:30px;border-radius:50%;background:#3897F0;vertical-align:-5px;margin-left:8px;position:relative}
 #handle i:after{content:"";position:absolute;left:10px;top:5px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
@@ -64,7 +64,7 @@ function drawCrowd(t,lt){
 
 
 function subAt(t){return D.subs.find(g=>t>=g.t0-0.02&&t<g.t1+0.05)}
-const COLS=['#FFD84D','#5EE6D0'];
+const COLS=['#B57BFF','#B57BFF'];
 function groupHTML(g,gi,t,y){
  const key=g.words.filter(w=>w.key).sort((a,b)=>b.w.length-a.w.length)[0];
  let wh='',kh='';
