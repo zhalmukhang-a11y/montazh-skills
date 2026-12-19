@@ -21,7 +21,7 @@ description: Монтаж рилсов для аккаунта Маржан (@ma
 ## Первый запуск
 1. Скопируй `template/` в `work/<имя-ролика>/`, видео положи в `input/video.mov` (или поправь `src` в edit.json).
 2. `cd gfx && npm install` (шрифты). Нужны ffmpeg, python3 с `faster-whisper soundfile opencv-python-headless numpy`, Node + `playwright` (в облаке уже есть).
-3. `bash scripts/sfx.sh` — звуки и музыка в `work/sfx/`.
+3. `bash scripts/sfx.sh` — звуки в `work/sfx/`, потом `python3 scripts/music.py` — тихое пианино-арпеджио (фоновая музыка, «сәл ғана естіледі»).
 
 ## Шаги (все команды из папки ролика)
 1. **Звук и слова.**
