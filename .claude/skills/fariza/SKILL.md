@@ -41,7 +41,7 @@ description: Ежедневные Reels 9:16 для психолога Фари�
    - `zooms` `[a,b,сила]`, `bw` `[a,b]` — ч/б на хуке (0–2,5 с) и 1–2 сильных моментах.
    - `nums`: `{"a","b","t":"3"}` — большая жёлтая цифра, если она звучит.
    - `stickers`: `{"a","b","f":"имя svg","side":"l|r"}` — 6–8 штук, ровно под слово.
-3. **Стикеры не повторяй из ролика в ролик.** Каждый раз рисуй новые SVG в `a/st/` в том же стиле (viewBox 400×300, обводка `#3a2622` 7px, цвета `#F5D54A #E2445C #8EC5E8 #5BB98B #F28A2E #fff`). Уже использованы: salt, mask, sun, snow, rings, bottle, crack, bolt, heart, critic, tea, mirror, trophy, sorry, dumbbell, brain, gradcap, shield, flame, langs, blocks, thermo, tears, schoolbag, note, yurt, gift. Добавляй новые в этот список.
+3. **Стикеры не повторяй из ролика в ролик.** Каждый раз рисуй новые SVG в `a/st/` в том же стиле (viewBox 400×300, обводка `#3a2622` 7px, цвета `#F5D54A #E2445C #8EC5E8 #5BB98B #F28A2E #fff`). Уже использованы: salt, mask, sun, snow, rings, bottle, crack, bolt, heart, critic, tea, mirror, trophy, sorry, dumbbell, brain, gradcap, shield, flame, langs, blocks, thermo, tears, schoolbag, note, yurt, gift, finger, scroll, wink, hourglass, balloon, pencil, bulb, signpost, brothers, badge, stroller, repeat, check, key, careheart. Добавляй новые в этот список.
 4. `bash run.sh ../../output/fariza-<N>-<латиница>.mp4` в фоне (timeout 3600000). Делает: свет и зумы → ретушь лица и помада (MediaPipe, нужен libegl1) → звуки → фоновая музыка (своё пианино, на 15 дБ под голосом, приглушается под речь) → графика → сборка с серой помадой в ч/б.
 
 ### 4. Сдача
