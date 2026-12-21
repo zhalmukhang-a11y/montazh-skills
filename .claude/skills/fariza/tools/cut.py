@@ -15,8 +15,8 @@ for a,b in KEEP:
     for i in range(a,b+1):
         s,e,w=float(L[i][1]),float(L[i][2]),L[i][3]
         if i in START: s=START[i]
-        if i in ENDW: e=ENDW[i]
         s,e=tighten(s,e)
+        if i in ENDW: e=ENDW[i]
         exp=0.09*len(w)+0.25
         if e-s>exp*2.5: e=s+exp*2.0
         if i in FIX:
