@@ -18,7 +18,7 @@ html, body { width: 1080px; height: 1920px; background: transparent; overflow: h
 #head { position: absolute; left: 110px; right: 110px; top: 230px; text-align: center; }
 #head .s { font: 100px/.8 Sc, cursive; white-space: nowrap; word-spacing: .07em; -webkit-text-stroke: 1.5px var(--y); color: var(--y); display: inline-block; margin-bottom: 22px; text-shadow: 0 3px 12px rgba(0,0,0,.4); }
 #head .b { font: 800 86px/.78 G, sans-serif; color: #fff; letter-spacing: -1px; word-spacing: -.03em; text-shadow: 0 5px 20px rgba(0,0,0,.45); white-space: nowrap; }
-#num { position: absolute; left: 0; right: 0; top: 930px; text-align: center; font: 800 440px/1 G, sans-serif; color: rgba(230,214,16,.42); letter-spacing: -10px; text-shadow: 0 0 40px rgba(0,0,0,.35); }
+#num { position: absolute; left: 0; right: 0; top: 930px; white-space: nowrap; text-align: center; font: 800 440px/1 G, sans-serif; color: rgba(230,214,16,.42); letter-spacing: -10px; text-shadow: 0 0 40px rgba(0,0,0,.35); }
 #sub { position: absolute; left: 20px; right: 20px; top: 1210px; font-size: 0; height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ln { white-space: nowrap; line-height: 0; width: max-content; }
 .w { display: inline-block; margin: 0 .09em; color: #fff; letter-spacing: -1px; text-shadow: 0 0 16px rgba(0,0,0,.75), 0 3px 6px rgba(0,0,0,.6); opacity: 0; }
@@ -67,7 +67,7 @@ window.render = t => {
   hd.style.opacity = hp; hd.style.transform = `translateY(${(1 - back(hp)) * -50}px)`;
   // огромная цифра за текстом
   const n = EV.nums.find(x => t >= x.a && t < x.b), ne = document.getElementById('num');
-  if (n) { ne.textContent = n.t; const p = cl((t - n.a) / 0.35), q = cl((n.b - t) / 0.3); ne.style.opacity = Math.min(p, q); ne.style.transform = `scale(${0.8 + 0.2 * back(p)})`; } else ne.style.opacity = 0;
+  if (n) { ne.textContent = n.t; ne.style.fontSize = n.t.length > 2 ? (n.t.length > 4 ? "190px" : "260px") : ""; const p = cl((t - n.a) / 0.35), q = cl((n.b - t) / 0.3); ne.style.opacity = Math.min(p, q); ne.style.transform = `scale(${0.8 + 0.2 * back(p)})`; } else ne.style.opacity = 0;
   // стикер
   const s = EV.st.find(x => t >= x.a && t < x.b), se = document.getElementById('st');
   if (s) {
