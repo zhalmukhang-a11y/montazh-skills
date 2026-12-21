@@ -1,4 +1,4 @@
-# Режим «естественный макияж» (основной): морщины убраны, складки смягчены (объём лица сохранён), тон выровнен, ЛОБ и межбровье — полностью гладкие, глаза защищены целиком, текстура и резкость сохранены, лёгкий лифтинг, помада.
+# Режим «естественный макияж» (основной): морщины убраны, складки смягчены (объём лица сохранён), тон выровнен, ЛОБ гладкий ДО САМЫХ ВОЛОС (зона выше сетки лица по цвету кожи) + межбровье, глаза защищены целиком, текстура и резкость сохранены, лёгкий лифтинг, помада.
 # Ретушь «Улболсын»: тегіс тері + табиғи қызыл ерін. Запуск: python3 retouch.py in.mp4 out.mp4 face_landmarker.task [секунд_для_превью]
 import sys, subprocess, numpy as np, cv2
 import mediapipe as mp
@@ -161,7 +161,21 @@ while True:
         # glabella (vertical lines between the brows) down to the nose bridge
         gl = Q([107, 55, 193, 168, 417, 285, 336, 9])
         cv2.fillPoly(fh, [cv2.convexHull(gl)], 1.0)
-        fh = cv2.GaussianBlur(cv2.erode(fh, None, iterations=max(1, int(fw * 0.015))), (0, 0), fw * 0.025)
+        fh = cv2.erode(fh, None, iterations=max(1, int(fw * 0.015)))
+        # extend forehead up to the hairline: area above the landmark oval, skin-coloured pixels only (hair excluded)
+        top_idx = [127, 162, 21, 54, 103, 67, 109, 10, 338, 297, 332, 284, 251, 389, 356]
+        tp = (pts[top_idx] - off).astype(np.float32)
+        cxy = (pts[1] - off).astype(np.float32)
+        up = tp + (tp - cxy) * np.array([0.12, 0.55], np.float32)
+        ext = np.zeros_like(fh)
+        cv2.fillPoly(ext, [np.vstack([tp, up[::-1]]).astype(np.int32)], 1.0)
+        ext[int(max(0, by)):, :] = 0
+        ycc2 = cv2.cvtColor((np.clip(crop, 0, 1) * 255).astype(np.uint8), cv2.COLOR_BGR2YCrCb)
+        sk = cv2.inRange(ycc2, (95, 136, 80), (255, 182, 128)).astype(np.float32) / 255
+        sk = cv2.morphologyEx(sk, cv2.MORPH_OPEN, None, iterations=2)
+        sk = cv2.erode(sk, None, iterations=max(1, int(fw * 0.008)))
+        fh = np.maximum(fh, ext * sk)
+        fh = cv2.GaussianBlur(fh, (0, 0), fw * 0.02)
         bf = cv2.ximgproc.guidedFilter(crop, crop, max(4, int(fw * 0.04)), 0.02)
         hmf = (fh > 0.3).astype(np.float32); sgf = fw * 0.06
         lf = cv2.GaussianBlur(bf * hmf[..., None], (0, 0), sgf) / (cv2.GaussianBlur(hmf, (0, 0), sgf)[..., None] + 1e-4)
