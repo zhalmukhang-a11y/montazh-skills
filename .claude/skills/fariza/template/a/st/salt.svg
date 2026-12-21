@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><g stroke="#3a2622" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="200" cy="262" rx="150" ry="22" fill="#d9c7b8"/>
+<path d="M135 255 L150 120 Q200 100 250 120 L265 255 Q200 272 135 255Z" fill="#F4F1EC"/>
+<path d="M150 120 Q152 70 200 66 Q248 70 250 120 Q200 102 150 120Z" fill="#C9CED6"/>
+<circle cx="185" cy="86" r="5" fill="#3a2622"/><circle cx="205" cy="80" r="5" fill="#3a2622"/><circle cx="222" cy="90" r="5" fill="#3a2622"/>
+<rect x="160" y="160" width="80" height="56" rx="10" fill="#7FB6E8"/>
+<text x="200" y="199" font-family="Arial" font-weight="900" font-size="30" fill="#fff" stroke="none" text-anchor="middle">SALT</text>
+<g fill="#fff"><rect x="285" y="215" width="14" height="14" rx="3"/><rect x="310" y="238" width="12" height="12" rx="3"/><rect x="85" y="228" width="14" height="14" rx="3"/><rect x="300" y="60" width="12" height="12" rx="3"/><rect x="318" y="96" width="10" height="10" rx="2"/></g>
+<path d="M72 70 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6z" fill="#fff"/></g></svg>
