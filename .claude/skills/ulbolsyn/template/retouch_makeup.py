@@ -1,4 +1,4 @@
-# Режим «естественный макияж» (основной): морщины убраны, складки смягчены (объём лица сохранён), тон выровнен, ЛОБ гладкий ДО САМЫХ ВОЛОС (зона выше сетки лица по цвету кожи) + межбровье, глаза защищены целиком, текстура и резкость сохранены, лёгкий лифтинг, помада.
+# Режим «естественный макияж» (основной, одобрен): морщины убраны, складки смягчены (объём лица сохранён), тон выровнен, лоб гладкий до волос и под прядями (по цвету кожи), межбровье, глаза защищены целиком, текстура и резкость сохранены, лёгкий лифтинг, помада. Музыка: bgm тихо (-13 dB + sidechain).
 # Ретушь «Улболсын»: тегіс тері + табиғи қызыл ерін. Запуск: python3 retouch.py in.mp4 out.mp4 face_landmarker.task [секунд_для_превью]
 import sys, subprocess, numpy as np, cv2
 import mediapipe as mp
@@ -166,14 +166,14 @@ while True:
         top_idx = [127, 162, 21, 54, 103, 67, 109, 10, 338, 297, 332, 284, 251, 389, 356]
         tp = (pts[top_idx] - off).astype(np.float32)
         cxy = (pts[1] - off).astype(np.float32)
-        up = tp + (tp - cxy) * np.array([0.12, 0.55], np.float32)
+        up = tp + (tp - cxy) * np.array([0.15, 0.7], np.float32)
         ext = np.zeros_like(fh)
         cv2.fillPoly(ext, [np.vstack([tp, up[::-1]]).astype(np.int32)], 1.0)
         ext[int(max(0, by)):, :] = 0
         ycc2 = cv2.cvtColor((np.clip(crop, 0, 1) * 255).astype(np.uint8), cv2.COLOR_BGR2YCrCb)
-        sk = cv2.inRange(ycc2, (95, 136, 80), (255, 182, 128)).astype(np.float32) / 255
+        sk = cv2.inRange(ycc2, (70, 136, 78), (255, 184, 130)).astype(np.float32) / 255
         sk = cv2.morphologyEx(sk, cv2.MORPH_OPEN, None, iterations=2)
-        sk = cv2.erode(sk, None, iterations=max(1, int(fw * 0.008)))
+        sk = cv2.erode(sk, None, iterations=max(1, int(fw * 0.004)))
         fh = np.maximum(fh, ext * sk)
         fh = cv2.GaussianBlur(fh, (0, 0), fw * 0.02)
         bf = cv2.ximgproc.guidedFilter(crop, crop, max(4, int(fw * 0.04)), 0.02)
