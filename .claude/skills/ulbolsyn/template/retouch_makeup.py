@@ -1,4 +1,4 @@
-# Режим «естественный макияж» (сейчас основной): морщины убраны, складки смягчены наполовину (объём лица сохранён, не «маска»), тон выровнен как тональным кремом, текстура кожи и резкость сохранены, глаза защищены целиком, лёгкий лифтинг, помада.
+# Режим «естественный макияж» (основной): морщины убраны, складки смягчены (объём лица сохранён), тон выровнен, ЛОБ и межбровье — полностью гладкие, глаза защищены целиком, текстура и резкость сохранены, лёгкий лифтинг, помада.
 # Ретушь «Улболсын»: тегіс тері + табиғи қызыл ерін. Запуск: python3 retouch.py in.mp4 out.mp4 face_landmarker.task [секунд_для_превью]
 import sys, subprocess, numpy as np, cv2
 import mediapipe as mp
@@ -154,6 +154,22 @@ while True:
         sm2 = sm2 + BRIGHT * (1 - sm2) * 1.6 * sm2
         rg = (cv2.GaussianBlur(ring, (0, 0), fw * 0.012) * (1 - cv2.GaussianBlur(eye_hole, (0, 0), fw * 0.003)) * 1.0)[..., None]
         out = out * (1 - rg) + sm2 * rg
+        # forehead: fully smooth (like the 'beauty' version) — strong wrinkle removal, texture kept
+        by = min(pts[L_BROW][:, 1].min(), pts[R_BROW][:, 1].min()) - off[1] - fw * 0.025
+        fh = np.zeros_like(m); cv2.fillPoly(fh, [Q(OVAL)], 1.0)
+        fh[int(max(0, by)):, :] = 0
+        # glabella (vertical lines between the brows) down to the nose bridge
+        gl = Q([107, 55, 193, 168, 417, 285, 336, 9])
+        cv2.fillPoly(fh, [cv2.convexHull(gl)], 1.0)
+        fh = cv2.GaussianBlur(cv2.erode(fh, None, iterations=max(1, int(fw * 0.015))), (0, 0), fw * 0.025)
+        bf = cv2.ximgproc.guidedFilter(crop, crop, max(4, int(fw * 0.04)), 0.02)
+        hmf = (fh > 0.3).astype(np.float32); sgf = fw * 0.06
+        lf = cv2.GaussianBlur(bf * hmf[..., None], (0, 0), sgf) / (cv2.GaussianBlur(hmf, (0, 0), sgf)[..., None] + 1e-4)
+        lf = np.where(hmf[..., None] > 0, lf, bf)
+        bf = lf + 0.2 * (bf - lf) + 0.75 * fine
+        bf = bf + BRIGHT * (1 - bf) * 1.4 * bf
+        fa = (fh * 0.97)[..., None]
+        out = out * (1 - fa) + bf * fa
         # clarity: unsharp mask over the face (eyes, brows, lips, skin texture) so it looks crisp, not blurred
         face_all = np.zeros_like(m); cv2.fillPoly(face_all, [Q(OVAL)], 1.0)
         face_all = cv2.GaussianBlur(cv2.dilate(face_all, None, iterations=max(1, int(fw*0.02))), (0, 0), fw * 0.03)[..., None]
