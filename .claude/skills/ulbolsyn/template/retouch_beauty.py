@@ -1,4 +1,4 @@
-# Режим «бьюти как фото-референс» (последний одобряемый): убирает морщины И глубокие складки (носогубки, марионетки, тени под глазами), кожа светлая и ровная, черты лица чёткие (резкость), лифтинг, помада.
+# Режим «бьюти как фото-референс»: морщины и глубокие складки убраны, кожа светлая и ровная, ГЛАЗА защищены целиком (ресницы, веко — чёткие, размер не меняется), лифтинг, помада.
 # Ретушь «Улболсын»: тегіс тері + табиғи қызыл ерін. Запуск: python3 retouch.py in.mp4 out.mp4 face_landmarker.task [секунд_для_превью]
 import sys, subprocess, numpy as np, cv2
 import mediapipe as mp
@@ -106,7 +106,13 @@ while True:
         # eyes: protect only the eye itself (lashes/lid line), so wrinkles around it get smoothed
         eye = np.zeros_like(m)
         for poly in (L_EYE, R_EYE): cv2.fillPoly(eye, [Q(poly)], 1.0)
-        eye_hole = cv2.dilate(eye, None, iterations=max(1, int(fw * 0.006)))
+        # protect the whole eye with lashes and lid line (bigger upward), so eyes stay crisp and the same size
+        eye_hole = np.zeros_like(m)
+        for poly in (L_EYE, R_EYE):
+            q = Q(poly).astype(np.float32); c = q.mean(0)
+            q2 = c + (q - c) * np.array([1.18, 1.6], np.float32) + np.array([0, -fw * 0.008], np.float32)
+            cv2.fillPoly(eye_hole, [q2.astype(np.int32)], 1.0)
+        eye_hole = cv2.dilate(eye_hole, None, iterations=max(1, int(fw * 0.012)))
         hole = np.maximum(hole, eye_hole)
         ring = cv2.dilate(eye, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(fw*0.40)|1, int(fw*0.32)|1)))
         ring = np.clip(ring - eye_hole, 0, 1)
