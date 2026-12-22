@@ -23,15 +23,16 @@ for a,b in KEEP:
             if FIX[i] is None: continue
             w=FIX[i]
         words.append([i,s,e,w,(a,b)])
+def contig(a,b): return all(float(L[j][2])-float(L[j][1])<0.05 for j in range(a+1,b))
 # group into clips
 PADS,PADE,MAXGAP=0.08,0.14,0.2
 clips=[]
 for k,(i,s,e,w,r) in enumerate(words):
     s0,e0=s-PADS,e+PADE
-    if clips and s0-clips[-1]['e']<MAXGAP and words[k-1][0]==i-1:
+    if clips and s0-clips[-1]['e']<MAXGAP and contig(words[k-1][0],i):
         clips[-1]['e']=max(clips[-1]['e'],e0);clips[-1]['w'].append([s,e,w])
     else:
-        if clips and clips[-1]['e']>s0 and words[k-1][0]==i-1: clips[-1]['e']=s0=(clips[-1]['e']+s0)/2
+        if clips and clips[-1]['e']>s0 and contig(words[k-1][0],i): clips[-1]['e']=s0=(clips[-1]['e']+s0)/2
         clips.append({'s':s0,'e':e0,'r':r,'w':[[s,e,w]]})
 t=0;out=[]
 for c in clips:
