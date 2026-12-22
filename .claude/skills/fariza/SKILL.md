@@ -41,8 +41,11 @@ description: Ежедневные Reels 9:16 для психолога Фари�
    - `zooms` `[a,b,сила]`, `bw` `[a,b]` — ч/б на хуке (0–2,5 с) и 1–2 сильных моментах.
    - `nums`: `{"a","b","t":"3"}` — большая жёлтая цифра, если она звучит.
    - `stickers`: `{"a","b","f":"имя svg","side":"l|r"}` — 6–8 штук, ровно под слово.
-3. **Стикеры не повторяй из ролика в ролик.** Каждый раз рисуй новые SVG в `a/st/` в том же стиле (viewBox 400×300, обводка `#3a2622` 7px, цвета `#F5D54A #E2445C #8EC5E8 #5BB98B #F28A2E #fff`). Уже использованы: salt, mask, sun, snow, rings, bottle, crack, bolt, heart, critic, tea, mirror, trophy, sorry, dumbbell, brain, gradcap, shield, flame, langs, blocks, thermo, tears, schoolbag, note, yurt, gift, finger, scroll, wink, hourglass, balloon, pencil, bulb, signpost, brothers, badge, stroller, repeat, check, key, careheart, starburst, album, mountain, arrowup, alarm, rocket, chain, puppet, megaphone. Добавляй новые в этот список.
+3. **Стикеры не повторяй из ролика в ролик.** Каждый раз рисуй новые SVG в `a/st/` в том же стиле (viewBox 400×300, обводка `#3a2622` 7px, цвета `#F5D54A #E2445C #8EC5E8 #5BB98B #F28A2E #fff`). Уже использованы: salt, mask, sun, snow, rings, bottle, crack, bolt, heart, critic, tea, mirror, trophy, sorry, dumbbell, brain, gradcap, shield, flame, langs, blocks, thermo, tears, schoolbag, note, yurt, gift, finger, scroll, wink, hourglass, balloon, pencil, bulb, signpost, brothers, badge, stroller, repeat, check, key, careheart, starburst, album, mountain, arrowup, alarm, rocket, chain, puppet, megaphone, cap, ear, eraser, storm, laugh, snowball, bandaid, speech, okhand, headphones, lotus, earmuffs, book, house, rattle, seed, drop, pie, board, versus, mute, tie, ruler, clover. Добавляй новые в этот список.
 4. `bash run.sh ../../output/fariza-<N>-<латиница>.mp4` в фоне (timeout 3600000). Делает: свет и зумы → ретушь лица и помада (MediaPipe, нужен libegl1) → звуки → фоновая музыка (своё пианино, заметно слышна, примерно на 8 дБ тише голоса, слегка приглушается под речь; пользователь просил громче, не делай тише) → графика → сборка с серой помадой в ч/б.
+
+Подсказка: `tools/mkplan.py <папка> <spec.json>` строит plan.json по словам (времена берёт из субтитров, `слово#n` = n-е вхождение, `END` = конец).
+`cut.py` сам: сдвигает края клипов в ближайшую тишину и вырезает паузы ≥0,3 с внутри фраз (оставляя по 0,09 с воздуха).
 
 ### 4. Сдача
 - Проверь: 6–7 кадров в ряд (заголовок, стикеры, ч/б), поиск мужской высоты по готовому звуку, размер < 90 МБ.
