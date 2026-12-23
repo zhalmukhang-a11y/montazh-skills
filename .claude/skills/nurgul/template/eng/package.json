@@ -1,0 +1,11 @@
+{
+ "name": "nurgul-reels",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@napi-rs/canvas": "1.2.1",
+  "@iconify-json/fluent-emoji": "1.2.7",
+  "@iconify-json/mdi": "1.2.3",
+  "@fontsource/montserrat": "5.3.1"
+ }
+}
