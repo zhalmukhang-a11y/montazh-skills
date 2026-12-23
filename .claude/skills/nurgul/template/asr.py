@@ -13,3 +13,7 @@ def words(x,lang='kk-ru',step=15):
             if new or t.startswith((' ','▁')): W.append([round(a+ts,2),round(a+ts+.1,2),t.strip(' ▁')]); new=False
             else: W[-1][2]+=t; W[-1][1]=round(a+ts+.1,2)
     return W
+def tail(x):   # конец ролика: одно короткое окно может скрыть обрывок следующего слова, поэтому четыре
+    so=ort.SessionOptions(); so.intra_op_num_threads=4
+    m=onnx_asr.load_model('gigaam-multilingual-v2-e2e-rnnt','gigm',sess_options=so); D=len(x)/16000
+    for w in (2,2.6,3.5,5): print('  КОНЕЦ:',m.recognize(x[int(max(0,D-w)*16000):].copy(),sample_rate=16000,language='ru'))

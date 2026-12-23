@@ -33,7 +33,8 @@ for i,(a,b,_) in enumerate(C):
             s=cv2.cvtColor(cv2.resize(fr,(432,768),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB)
             mk=np.squeeze(seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB,data=s)).confidence_masks[0].numpy_view())
             mk=cv2.GaussianBlur(np.clip((cv2.resize(mk,(W,H))-.4)/.3,0,1),(0,0),2)
-            o.stdin.write(fr.tobytes()); om.stdin.write((mk*255).astype(np.uint8).tobytes()); f+=1; n+=1
+            o.stdin.write(fr.tobytes()); mb=(mk*255).astype(np.uint8).tobytes(); om.stdin.write(mb); f+=1; n+=1
         cap.release()
+while n<round(json.load(open('cuts.json'))[k]['dur']*30): o.stdin.write(fr.tobytes()); om.stdin.write(mb); n+=1   # стоп-кадр под тишину в конце
 for p in (o,om): p.stdin.close(); assert p.wait()==0
 print(k,'кадров',n)
