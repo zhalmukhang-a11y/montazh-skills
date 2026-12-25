@@ -3,7 +3,7 @@ import json,subprocess,sys,numpy as np
 from asr import audio,words,tail
 P=json.load(open('plan.json')); x=audio('src30.mp4'); out={}
 def snap(t,last=False):
-    c=[u for u in np.arange(t-.09,t+(.005 if last else .09),.01) if u>=.015]
+    c=[u for u in np.arange(t-.03,t+(.005 if last else .03),.01) if u>=.015]
     return round(float(min(c,key=lambda s:np.abs(x[int((s-.015)*16000):int((s+.015)*16000)]).mean()+abs(s-t)*.02))*30)/30
 for k,R in P['reels'].items():
     o=0;L=[]

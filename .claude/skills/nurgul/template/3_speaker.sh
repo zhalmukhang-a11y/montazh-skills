@@ -7,4 +7,7 @@ if [ "$(cat chunk.txt 2>/dev/null)" != "$C" ]; then
  for i in 0 1 2 3; do SS=$(python3 -c "print($i*$C/30)") TT=$(python3 -c "print($C/30)") python3 retouch.py src30.mp4 r$i.mp4 face_landmarker.task > r$i.log 2>&1 & pids="$pids $!"; done
  for p in $pids; do wait $p; done; echo $C > chunk.txt
 fi
-for k in "$@"; do python3 speaker.py $k 2>&1 | grep -v -E "^(INFO|WARNING|W0|I0)"; done
+for k in "$@"; do
+ p=; for i in 0 1 2 3; do python3 speaker.py $k $i 4 > sp_${k}_$i.log 2>&1 & p="$p $!"; done; for q in $p; do wait $q; done
+ for t in spk msk; do for i in 0 1 2 3; do echo "file ${t}_${k}_$i.mp4"; done > l$t.txt; ffmpeg -v error -y -f concat -safe 0 -i l$t.txt -c copy ${t}_$k.mp4; ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height -of csv=p=0 ${t}_$k.mp4; done
+done

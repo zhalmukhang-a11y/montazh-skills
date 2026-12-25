@@ -6,6 +6,9 @@
   "@napi-rs/canvas": "1.2.1",
   "@iconify-json/fluent-emoji": "1.2.7",
   "@iconify-json/mdi": "1.2.3",
-  "@fontsource/montserrat": "5.3.1"
+  "@fontsource/montserrat": "5.3.1",
+  "world-atlas": "2.0.2",
+  "topojson-client": "3.1.0",
+  "flag-icons": "7.10.0"
  }
 }
