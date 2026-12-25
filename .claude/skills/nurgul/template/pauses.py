@@ -33,7 +33,7 @@ while i<n:
         i=j
     else:i+=1
 import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
-fig,ax=plt.subplots(8,1,figsize=(24,26))
+NR=int(np.ceil(len(x)/128000));fig,ax=plt.subplots(NR,1,figsize=(24,3.25*NR))
 for r,a in enumerate(ax):
     t0=r*8;s=x[t0*16000:(t0+8)*16000];a.specgram(s,NFFT=512,Fs=16000,noverlap=400,cmap='magma',vmin=-130,vmax=-50);a.set_ylim(0,4500);a.set_xticks(np.arange(0,8,.5));a.set_xticklabels([f'{t0+q:.1f}' for q in np.arange(0,8,.5)])
     for w in W:
