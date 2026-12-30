@@ -74,7 +74,8 @@ for c in clips: nc+=squeeze(c)
 clips=nc
 t=0;out=[]
 for c in clips:
-    c['s']=np.floor(c['s']*30)/30;c['e']=np.ceil(c['e']*30)/30
+    c['s']=max(0.0,np.floor(c['s']*30)/30);  # не раньше 0, иначе пропадает звук
+    c['e']=np.ceil(c['e']*30)/30
     c['o']=t;d=c['e']-c['s']
     for w in c['w']: out.append([round(t+w[0]-c['s'],3),round(t+w[1]-c['s'],3),w[2]])
     t+=d
