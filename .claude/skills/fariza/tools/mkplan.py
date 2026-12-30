@@ -17,6 +17,7 @@ p['head']=spec['head'];p['nick']="FARIZA__MARATKYZY";p['keys']=spec['keys']
 p['nums']=[{"a":T(a),"b":T(b),"t":x} for a,b,x in spec.get('nums',[])]
 p['zooms']=[[T(a),T(b),z] for a,b,z in spec['zooms']]
 p['bw']=[[T(a),T(b)] for a,b in spec['bw']]
-p['stickers']=[{"a":T(a),"b":round(T(b)-0.05,2),"f":f,"side":s} for a,b,f,s in spec['st']]
+p['ins']=[{"a":T(x[0]),"b":round(T(x[1])-0.05,2),"f":x[2],"x":(x[3] if len(x)>3 else 0.5)} for x in spec.get('ins',[])]
+p['stickers']=[{"a":T(a),"b":round(T(b)-0.05,2),"f":f,"side":s} for a,b,f,s in spec.get('st',[])]
 json.dump(p,open(d+'/work/plan.json','w'),ensure_ascii=False,indent=1)
-print(p['stickers'])
+print(p['stickers'],p['ins'])

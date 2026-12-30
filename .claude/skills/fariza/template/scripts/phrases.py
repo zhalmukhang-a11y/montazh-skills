@@ -28,6 +28,6 @@ for n, p in enumerate(ph):
     if n + 1 < len(ph): end = min(end + 0.15, ph[n + 1][0]['s'])
     subs.append({'start': p[0]['s'], 'end': round(end, 2), 'lines': [[[ws[i], st[i], p[i]['s']] for i in l] for l in lines if l]})
 D = d['duration']; END = P.get('end_len', 2.8)
-ev = {'end': D, 'nums': P.get('nums', []), 'st': P.get('stickers', []), 'nick': P.get('nick'), 'card': P.get('card')}
+ev = {'end': D, 'nums': P.get('nums', []), 'st': P.get('stickers', []), 'ins': P.get('ins', []), 'nick': P.get('nick'), 'card': P.get('card')}
 json.dump({'duration': round(D + END, 2), 'subs': subs, 'head': P['head'], 'ev': ev}, open('work/data.json', 'w'), ensure_ascii=False)
 print(len(subs), 'фраз;', 'длина', D, '+ карточка', END)

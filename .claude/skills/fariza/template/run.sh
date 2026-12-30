@@ -2,7 +2,8 @@
 set -e
 OUT=$1; TL=$(git rev-parse --show-toplevel)/.claude/skills/fariza/tools
 python3 scripts/phrases.py && python3 scripts/base.py && mv work/base.mp4 work/base_raw.mp4
-python3 $TL/retouch.py work/base_raw.mp4 work/base.mp4
+rm -f work/base_rt.mp4; python3 $TL/retouch.py work/base_raw.mp4 work/base.mp4
+TL=$TL python3 scripts/broll.py
 python3 scripts/sfx.py
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/base.mp4)
 python3 $TL/music.py work/music_raw.wav $D

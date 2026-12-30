@@ -64,7 +64,9 @@ window.render = t => {
   document.getElementById('end').style.transform = `scale(${0.9 + 0.1 * back(ep)})`;
   ['head','shade','sub','nick','num','st','glow'].forEach(id => document.getElementById(id).style.visibility = endOn ? 'hidden' : 'visible');
   const hp = cl(t / 0.45), hd = document.getElementById('head');
-  hd.style.opacity = hp; hd.style.transform = `translateY(${(1 - back(hp)) * -50}px)`;
+  const IG = (EV.ins || []).reduce((m, x) => { const l = m[m.length - 1]; if (l && x.a - l.b < 1.3) l.b = x.b; else m.push({ a: x.a, b: x.b }); return m; }, []);
+  let hv = 1; IG.forEach(g => { hv = Math.min(hv, 1 - Math.min(cl((t - g.a + 0.3) / 0.3), cl((g.b + 0.3 - t) / 0.3))); });
+  hd.style.opacity = hp * hv; hd.style.transform = `translateY(${(1 - back(hp)) * -50}px)`;
   // огромная цифра за текстом
   const n = EV.nums.find(x => t >= x.a && t < x.b), ne = document.getElementById('num');
   if (n) { ne.textContent = n.t; ne.style.fontSize = n.t.length > 2 ? (n.t.length > 4 ? "190px" : "260px") : ""; const p = cl((t - n.a) / 0.35), q = cl((n.b - t) / 0.3); ne.style.opacity = Math.min(p, q); ne.style.transform = `scale(${0.8 + 0.2 * back(p)})`; } else ne.style.opacity = 0;
