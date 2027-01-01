@@ -5,7 +5,8 @@ fx, fy = P.get('face_x', 0.55), P.get('face_y', 0.45)
 def bump(a, b, A, r=0.35):
     s = f"min(clip((T-{a})/{r},0,1),clip(({b}-T)/{r},0,1))"
     return f"{A}*({s}*{s}*(3-2*{s}))"
-z = ("1+" + "+".join(bump(*x) for x in P.get('zooms', [])) if P.get('zooms') else "1").replace("T", "(in/30)")
+Z0 = P.get('z0', 1)  # постоянное приближение: обрезает ноги внизу
+z = (f"{Z0}+" + "+".join(bump(*x) for x in P.get('zooms', [])) if P.get('zooms') else f"{Z0}").replace("T", "(in/30)")
 bw = "+".join(f"between(t,{a},{b})" for a, b in P.get('bw', [])) or "0"
 fc = (f"[0:v]eq=brightness=0.025:contrast=1.05:saturation=1.06:gamma=1.04,"
       f"zoompan=z='{z}':x='iw*{fx}-iw*{fx}/zoom':y='ih*{fy}-ih*{fy}/zoom':d=1:s=1080x1920:fps=30,hue=s=0:enable='{bw}',"
