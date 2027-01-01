@@ -19,7 +19,7 @@ p['zooms']=[[T(a),T(b),z] for a,b,z in spec['zooms']]
 p['bw']=[[T(a),T(b)] for a,b in spec['bw']]
 p['ins']=[{"a":T(x[0]),"b":round(T(x[1])-0.05,2),"f":x[2],"x":(x[3] if len(x)>3 else 0.5),"o":(x[4] if len(x)>4 else 0)} for x in spec.get('ins',[])]
 p['stickers']=[{"a":T(a),"b":round(T(b)-0.05,2),"f":f,"side":s} for a,b,f,s in spec.get('st',[])]
-for k in ('z0','face_x','face_y'):
+for k in ('z0','face_x','face_y','floor'):
     if k in spec: p[k]=spec[k]
 json.dump(p,open(d+'/work/plan.json','w'),ensure_ascii=False,indent=1)
 print(p['stickers'],p['ins'])
